@@ -58,11 +58,13 @@
 
   const ICONS = {
     flip: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 3.5V8h4.5M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20.5V16h-4.5"/></svg>',
+    go: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
   };
 
   // `allPieces` is everything the build shipped; `pieces` is what the gallery shows right now
   // (low-effort pieces are hidden unless the setting is on).
   const allPieces = readPieces();
+  const bySlug = new Map(allPieces.map((piece) => [piece.slug, piece]));
   let pieces = allPieces;
   const settings = { showLowEffort: false, hideStealth: false };
   let index = -1;
@@ -189,12 +191,33 @@
       }
       caption.append(subtitle);
     }
-    if (piece.thoughtsHtml) {
+    const links = [
+      linkPill('Revealed as', bySlug.get(piece.revealedAs)),
+      ...(piece.testedAs ?? []).map((slug) => linkPill('Tested as', bySlug.get(slug))),
+    ].filter(Boolean);
+    if (piece.thoughtsHtml || links.length > 0) {
       const actions = el('div', 'caption__actions');
-      actions.append(pill('Thoughts', ICONS.flip, { 'data-action': 'flip' }));
+      if (piece.thoughtsHtml) actions.append(pill('Thoughts', ICONS.flip, { 'data-action': 'flip' }));
+      actions.append(...links);
       caption.append(actions);
     }
     return caption;
+  }
+
+  // Links a stealth piece and its released model's portrait, both ways. A plain #slug link, so
+  // the hashchange handler does the navigating (revealing a hidden piece) and Back returns.
+  function linkPill(prefix, other) {
+    if (!other) return null;
+    const link = el('a', 'pill pill--link', { href: `#${encodeURIComponent(other.slug)}` });
+    link.style.setProperty('--accent-rgb', hexToRgb(other.accent));
+    const avatar = el('img', 'pill__avatar', { src: other.thumb, alt: '', decoding: 'async', draggable: 'false' });
+    const label = el('span', 'pill__label');
+    const lead = el('span', 'pill__prefix');
+    lead.textContent = `${prefix} `;
+    label.append(lead, other.title);
+    link.append(avatar, label);
+    link.insertAdjacentHTML('beforeend', ICONS.go);
+    return link;
   }
 
   function pill(label, icon, attrs) {

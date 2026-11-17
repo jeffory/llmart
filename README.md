@@ -37,6 +37,10 @@ A static site on Cloudflare Workers, rebuilt automatically from this repo.
   The build lists any non-stealth piece that doesn't have one yet.
 - `stealth`: `true` for a model tested anonymously before release; its caption gets a
   **Stealth** label, and visitors can hide stealth models from the settings (off by default).
+- `revealedAs`: once a stealth model's real name is announced, the filename of the portrait it
+  painted after release, e.g. `"Space Bunny - Self-Portrait.png": { "stealth": true, "revealedAs":
+  "Minimax M3.1 Flash - Self-Portrait.png" }`. The stealth piece gets a **Revealed as Minimax M3.1
+  Flash** link, and the released piece a **Tested as Space Bunny** link back.
 - `lowEffort`: `true` for a piece the model didn't seem to put a reasonable amount of effort
   into. It gets a **Low effort** label and is hidden until a visitor turns on
   **Show low-effort pieces** in the settings (the gear next to the counter).

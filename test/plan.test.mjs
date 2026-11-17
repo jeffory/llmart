@@ -50,7 +50,56 @@ test('planGallery derives captions, sorts alphabetically and assigns slugs', () 
     ['Deepseek v4 Flash', null, 'deepseek-v4-flash'],
     ['Kimi K3', 'Self-Portrait', 'kimi-k3-self-portrait'],
   ]);
-  assert.deepEqual(Object.keys(pieces[0]).sort(), ['creator', 'file', 'lowEffort', 'slug', 'stealth', 'subtitle', 'thoughts', 'title']);
+  assert.deepEqual(Object.keys(pieces[0]).sort(), [
+    'creator', 'file', 'lowEffort', 'revealedAs', 'slug', 'stealth', 'subtitle', 'testedAs', 'thoughts', 'title',
+  ]);
+});
+
+test('parseOverrides accepts revealedAs on a stealth piece naming a released portrait', () => {
+  const text = '{ "Deepseek v4 Flash.png": { "stealth": true, "revealedAs": "kimi-k3-self-portrait.png" } }';
+  assert.deepEqual(parseOverrides(text, images), {
+    'Deepseek v4 Flash.png': { stealth: true, revealedAs: 'kimi-k3-self-portrait.png' },
+  });
+});
+
+test('parseOverrides rejects a revealedAs that cannot be linked', () => {
+  const check = (entries) => () => parseOverrides(JSON.stringify(entries), images);
+  assert.throws(
+    check({ 'Deepseek v4 Flash.png': { revealedAs: 'kimi-k3-self-portrait.png' } }),
+    galleryError(/"revealedAs" is for stealth models — add "stealth": true/),
+  );
+  assert.throws(
+    check({ 'Deepseek v4 Flash.png': { stealth: true, revealedAs: 'Deepseek v4 Flash.png' } }),
+    galleryError(/names this piece itself/),
+  );
+  assert.throws(
+    check({ 'Deepseek v4 Flash.png': { stealth: true, revealedAs: 'Kimi-K3-Self-Portrait.png' } }),
+    galleryError(/"revealedAs" names "Kimi-K3-Self-Portrait\.png", but images\/ has no such file\. Did you mean "kimi-k3-self-portrait\.png"\?/),
+  );
+  assert.throws(
+    check({
+      'Deepseek v4 Flash.png': { stealth: true, revealedAs: 'kimi-k3-self-portrait.png' },
+      'kimi-k3-self-portrait.png': { stealth: true },
+    }),
+    galleryError(/which is a stealth model too/),
+  );
+  assert.throws(check({ 'Deepseek v4 Flash.png': { stealth: true, revealedAs: true } }), galleryError(/"revealedAs" must be a string/));
+});
+
+test('planGallery links each stealth piece and its released portrait both ways, by slug', () => {
+  const overrides = parseOverrides(
+    JSON.stringify({
+      'Deepseek v4 Flash.png': { stealth: true, revealedAs: 'Claude Opus 5.5 - Self-Portrait.png' },
+      'kimi-k3-self-portrait.png': { stealth: true, revealedAs: 'Claude Opus 5.5 - Self-Portrait.png' },
+    }),
+    images,
+  );
+  const pieces = planGallery({ images, overrides });
+  assert.deepEqual(pieces.map((p) => [p.slug, p.revealedAs, p.testedAs]), [
+    ['claude-opus-5-5-self-portrait', null, ['deepseek-v4-flash', 'kimi-k3-self-portrait']],
+    ['deepseek-v4-flash', 'claude-opus-5-5-self-portrait', []],
+    ['kimi-k3-self-portrait', 'claude-opus-5-5-self-portrait', []],
+  ]);
 });
 
 test('planGallery marks stealth pieces from overrides; everything else is not stealth', () => {

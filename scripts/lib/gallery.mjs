@@ -78,6 +78,7 @@ export function slugify(name) {
 // `stealth` marks a model tested anonymously before release; its caption says so.
 // `lowEffort` marks a piece the model didn't put much into; the site hides those by default.
 // `creator` is the lab that made the model ("Anthropic"); search groups pieces by it.
+// `revealedAs` names the released model's portrait once a stealth model's identity is announced.
 const OVERRIDE_TYPES = {
   title: 'string',
   subtitle: 'string',
@@ -85,6 +86,7 @@ const OVERRIDE_TYPES = {
   order: 'number',
   stealth: 'boolean',
   lowEffort: 'boolean',
+  revealedAs: 'string',
 };
 const collator = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
 
@@ -109,9 +111,7 @@ export function parseOverrides(text, imageFiles) {
   }
   for (const [file, entry] of Object.entries(data)) {
     if (!imageFiles.includes(file)) {
-      const match = imageFiles.find((image) => image.toLowerCase() === file.toLowerCase());
-      const hint = match ? ` Did you mean "${match}"?` : '';
-      throw new GalleryError(`gallery.json mentions "${file}", but images/ has no such file.${hint}`);
+      throw new GalleryError(`gallery.json mentions "${file}", but images/ has no such file.${didYouMean(file, imageFiles)}`);
     }
     if (!isPlainObject(entry)) {
       throw new GalleryError(`gallery.json → "${file}" must be an object like { "title": "…" }.`);
@@ -125,8 +125,32 @@ export function parseOverrides(text, imageFiles) {
         throw new GalleryError(`gallery.json → "${file}": "${key}" must be a ${type}.`);
       }
     }
+    if (entry.revealedAs !== undefined) checkRevealedAs(file, entry, data, imageFiles);
   }
   return data;
+}
+
+function didYouMean(file, imageFiles) {
+  const match = imageFiles.find((image) => image.toLowerCase() === file.toLowerCase());
+  return match ? ` Did you mean "${match}"?` : '';
+}
+
+// A stealth piece points at the portrait its model painted after release, under its real name.
+function checkRevealedAs(file, entry, data, imageFiles) {
+  const release = entry.revealedAs;
+  const where = `gallery.json → "${file}": "revealedAs"`;
+  if (entry.stealth !== true) {
+    throw new GalleryError(`${where} is for stealth models — add "stealth": true, or remove it.`);
+  }
+  if (release === file) {
+    throw new GalleryError(`${where} names this piece itself; it should name the released model's portrait.`);
+  }
+  if (!imageFiles.includes(release)) {
+    throw new GalleryError(`${where} names "${release}", but images/ has no such file.${didYouMean(release, imageFiles)}`);
+  }
+  if (data[release]?.stealth === true) {
+    throw new GalleryError(`${where} names "${release}", which is a stealth model too; it should name the released model's portrait.`);
+  }
 }
 
 export function planGallery({ images, overrides = {}, sidecars = [] }) {
@@ -162,12 +186,30 @@ export function planGallery({ images, overrides = {}, sidecars = [] }) {
       stealth: override.stealth === true,
       lowEffort: override.lowEffort === true,
       thoughts: cleanText(own.thoughts),
+      releaseFile: override.revealedAs ?? null,
     };
   });
 
   pieces.sort(comparePieces);
   assignSlugs(pieces);
-  return pieces.map(({ order, ...piece }) => piece);
+  linkReleases(pieces);
+  return pieces.map(({ order, releaseFile, ...piece }) => piece);
+}
+
+// By slug, so the page can link them: a stealth piece's `revealedAs` is its released model's
+// portrait, and that portrait's `testedAs` lists every codename it was tested under.
+function linkReleases(pieces) {
+  const byFile = new Map(pieces.map((piece) => [piece.file, piece]));
+  for (const piece of pieces) {
+    piece.revealedAs = null;
+    piece.testedAs = [];
+  }
+  for (const piece of pieces) {
+    const release = byFile.get(piece.releaseFile);
+    if (!release) continue;
+    piece.revealedAs = release.slug;
+    release.testedAs.push(piece.slug);
+  }
 }
 
 const PROMPT_PLACEHOLDER = /\{\{\s*prompt\s*\}\}/;

@@ -45,7 +45,7 @@ test('build writes the page, optimized images, data and cache headers', async (t
     'prompt.md': 'Paint {{model}} $& </script>',
     'faq.md': '## What was the prompt?\n\n> {{prompt}}',
     'gallery.json': JSON.stringify({
-      'small.png': { title: 'Small One', order: 1, stealth: true, lowEffort: true },
+      'small.png': { title: 'Small One', order: 1, stealth: true, lowEffort: true, revealedAs: 'Tall Piece - Self-Portrait.png' },
       'Tall Piece - Self-Portrait.png': { creator: 'Tall Labs' },
     }),
   });
@@ -67,6 +67,8 @@ test('build writes the page, optimized images, data and cache headers', async (t
   assert.deepEqual([small.stealth, tall.stealth], [true, false]);
   assert.deepEqual([small.lowEffort, tall.lowEffort], [true, false]);
   assert.deepEqual([small.creator, tall.creator], [null, 'Tall Labs']);
+  assert.deepEqual([small.revealedAs, tall.revealedAs], [tall.slug, null]);
+  assert.deepEqual([small.testedAs, tall.testedAs], [[], [small.slug]]);
   assert.equal(tall.thoughtsHtml, null);
   assert.deepEqual([tall.width, tall.height], [800, 1600]);
   assert.deepEqual([small.width, small.height], [300, 200]);

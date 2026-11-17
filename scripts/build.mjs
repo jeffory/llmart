@@ -56,6 +56,8 @@ export async function build({
       creator: piece.creator,
       stealth: piece.stealth,
       lowEffort: piece.lowEffort,
+      revealedAs: piece.revealedAs,
+      testedAs: piece.testedAs,
       ...image,
       thoughtsHtml: piece.thoughts && renderMarkdown(piece.thoughts),
     });

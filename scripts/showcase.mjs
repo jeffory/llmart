@@ -1,5 +1,6 @@
 // Builds a synthetic gallery of layout edge cases into .showcase/ for browser checks:
-// a long-thoughts portrait, a landscape, a square and 37 fillers (40 pieces in total).
+// a long-thoughts portrait, a landscape, a square (a stealth piece revealed as the
+// long-thoughts portrait, so both caption pills show) and 37 fillers (40 pieces in total).
 // Usage: npm run showcase && python3 -m http.server 8790 -d .showcase/dist
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -41,7 +42,7 @@ const files = {
   'gallery.json': JSON.stringify({
     'Tall Piece - Self-Portrait.png': { order: 1 },
     'Wide Piece - Landscape.png': { order: 2 },
-    'Square Piece.png': { order: 3 },
+    'Square Piece.png': { order: 3, stealth: true, revealedAs: 'Tall Piece - Self-Portrait.png' },
   }),
 };
 for (let i = 1; i <= 37; i += 1) {
