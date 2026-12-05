@@ -15,8 +15,9 @@ A static site on Cloudflare Workers, rebuilt automatically from this repo.
    | `night-owl-study.png` | **Night Owl Study** |
 
 2. **Optional extras**, named after the image (same name, different ending):
-   - `images/<name>.txt` — the model's thoughts, written on the back of the card
-     (Markdown works: `- lists`, `**bold**`). `<name>.thoughts.md` works too.
+   - `images/<name>.txt` or `images/<name>.md` — the model's thoughts, written on the back
+     of the card (Markdown works in both: `- lists`, `**bold**`, `## headings`).
+     `<name>.thoughts.md` works too. A thoughts file with no image of the same name fails the build.
    - Anything else in `images/` (like `.xuan` sources) is ignored by the site.
 
 3. **Commit and push to `main`.** On GitHub this works entirely in the browser:

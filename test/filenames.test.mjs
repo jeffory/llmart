@@ -13,7 +13,7 @@ test('splitExtension lowercases the extension and keeps dotted names intact', ()
 test('classifyFiles sorts files into images, sidecars, unsupported and ignored', () => {
   const result = classifyFiles([
     'a.png', 'B.JPG', 'c.webp', 'd.avif', 'e.jpeg',
-    'a.thoughts.md', 'a.Prompt.MD', 'B.txt',
+    'a.thoughts.md', 'B.txt', 'c.MD', 'Kimi K3.1 Pro.md',
     'IMG_0001.HEIC', 'loop.gif',
     'a.xuan', '.DS_Store',
   ]);
@@ -21,9 +21,11 @@ test('classifyFiles sorts files into images, sidecars, unsupported and ignored',
   assert.deepEqual(result.sidecars, [
     { file: 'a.thoughts.md', name: 'a', kind: 'thoughts' },
     { file: 'B.txt', name: 'B', kind: 'thoughts' },
+    { file: 'c.MD', name: 'c', kind: 'thoughts' },
+    { file: 'Kimi K3.1 Pro.md', name: 'Kimi K3.1 Pro', kind: 'thoughts' },
   ]);
   assert.deepEqual(result.unsupported, ['IMG_0001.HEIC', 'loop.gif']);
-  assert.deepEqual(result.ignored, ['a.Prompt.MD', 'a.xuan']);
+  assert.deepEqual(result.ignored, ['a.xuan']);
 });
 
 test('captionFromFilename splits title and subtitle on the first " - "', () => {

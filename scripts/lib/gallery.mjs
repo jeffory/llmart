@@ -4,9 +4,10 @@
 export const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.jfif', '.jpe', '.webp', '.avif'];
 // Image types people are likely to upload that the pipeline doesn't accept.
 const UNSUPPORTED_IMAGE_EXTENSIONS = ['.heic', '.heif', '.gif', '.tif', '.tiff', '.bmp', '.svg'];
-// Text files next to an image: `<name>.txt` and `<name>.thoughts.md` are the model's thoughts.
-const SIDECAR_PATTERN = /^(.+)\.(thoughts\.md|txt)$/i;
-const SIDECAR_KINDS = { 'thoughts.md': 'thoughts', txt: 'thoughts' };
+// Text files next to an image: `<name>.txt`, `<name>.md` and `<name>.thoughts.md` are the
+// model's thoughts. The name is matched lazily so `a.thoughts.md` belongs to `a`, not `a.thoughts`.
+const SIDECAR_PATTERN = /^(.+?)\.(thoughts\.md|md|txt)$/i;
+const SIDECAR_KINDS = { 'thoughts.md': 'thoughts', md: 'thoughts', txt: 'thoughts' };
 
 export class GalleryError extends Error {
   name = 'GalleryError';

@@ -32,7 +32,7 @@ export async function build({
     const files = unsupported.map((file) => `images/${file}`).join(', ');
     throw new GalleryError(`Unsupported image format: ${files}. Convert to PNG, JPG, WebP or AVIF.`);
   }
-  for (const file of ignored) log(`  skipping images/${file} (not an image or a .txt/.thoughts.md)`);
+  for (const file of ignored) log(`  skipping images/${file} (not an image or a .txt/.md)`);
 
   const pieces = planGallery({
     images,
